@@ -1,0 +1,5 @@
+.env
+.*_id
+outputs/
+__pycache__/
+.venv/

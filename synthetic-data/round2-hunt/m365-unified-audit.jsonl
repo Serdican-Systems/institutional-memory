@@ -1,0 +1,6 @@
+{"ts": "2026-12-10T14:05:00Z", "op": "Add-MailboxPermission", "actor": "it-helpdesk@corvidfreight.com", "target": "p.raman", "params": {"User": "l.moreau", "AccessRights": "FullAccess"}, "ticket": "CHG-8812"}
+{"ts": "2026-12-14T09:20:13Z", "op": "MailItemsAccessed", "actor": "m.chen", "client_ip": "192.0.2.3", "count": 41}
+{"ts": "2026-12-15T01:47:52Z", "op": "MailItemsAccessed", "actor": "j.alvarez", "client_ip": "198.51.100.23", "count": 312}
+{"ts": "2026-12-15T01:51:30Z", "op": "New-InboxRule", "actor": "j.alvarez", "client_ip": "198.51.100.23", "params": {"Name": "..", "SubjectOrBodyContainsWords": "invoice;payment;remittance;bank;IBAN", "ForwardTo": "ap-remittance@corvidfreight-billing.com", "MarkAsRead": true, "MoveToFolder": "RSS Feeds"}}
+{"ts": "2026-12-15T02:06:00Z", "op": "Send", "actor": "j.alvarez", "client_ip": "198.51.100.23", "recipients_external": 14, "subject": "Corvid Freight - updated remittance / banking details effective immediately"}
+{"ts": "2026-12-15T08:01:40Z", "op": "MailItemsAccessed", "actor": "l.moreau", "target_mailbox": "p.raman", "client_ip": "192.0.2.4", "count": 27}

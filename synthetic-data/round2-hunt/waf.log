@@ -1,0 +1,5 @@
+2026-12-14T10:02:11Z BLOCK sqli  src=198.18.20.5  host=portal.corvidfreight.com  uri=/login?user=admin'--
+2026-12-14T10:02:14Z BLOCK sqli  src=198.18.20.5  host=portal.corvidfreight.com  uri=/track?id=1 UNION SELECT null,null--
+2026-12-14T10:05:52Z BLOCK xss   src=198.18.20.5  host=api.corvidfreight.com     uri=/v2/search?q=<script>alert(1)</script>
+2026-12-14T16:40:09Z BLOCK lfi   src=198.18.20.11 host=portal.corvidfreight.com  uri=/static/../../etc/passwd
+2026-12-15T03:12:44Z ALLOW       src=203.0.113.200 host=portal.corvidfreight.com uri=/track?id=CF-88213  (normal customer traffic)
