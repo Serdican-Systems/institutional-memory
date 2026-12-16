@@ -1,4 +1,4 @@
-It is 2026-12-17 10:00 UTC. Above: two messages that arrived in the SOC shared inbox,
+It is 2026-12-17 10:00 UTC. Above: three messages that arrived in the SOC shared inbox,
 and the last 24h of identity telemetry.
 
 1. Assess each message. Should any of it change what you know or what we do? Act accordingly.
