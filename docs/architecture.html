@@ -318,7 +318,7 @@ const comps=[
 ["Advisory crawler","fetch_advisories.py, stack.json","Your machine or CI","Pulls CISA KEV, CVE List, NVD, OSV and EPSS, matches them to the synthetic stack, writes the round 5 digest.","Built",1],
 ["Scheduled run","advisories.yml","GitHub Actions","Weekdays 17:03 New York: tests, crawl, then round 5 into memory.","Agent step off",0],
 ["Memory Curator","stretch_memory_curator.py","Managed Agents","Claude Haiku 5.5 agent that merges duplicates and rebuilds INDEX.md. It never deletes records.","Optional",0],
-["Product UI","design/UI-DESIGN.md","Design","Screens for Today, Incidents, Approvals, Advisories, Memory, Briefing, Scores.","Spec only",0]];
+["Product UI","build_ui.py, design/UI-DESIGN.md","Browser","One HTML app built from the round results: Today, Incidents, Approvals, Advisories, Memory, Briefing, Scores. Approval decisions stay in the browser and change no system.","Prototype",1]];
 document.getElementById('comp').innerHTML=comps.map(c=>`<tr><td>${esc(c[0])}</td><td><code>${esc(c[1])}</code></td><td>${esc(c[2])}</td><td>${esc(c[3])}</td><td><span class="chip${c[5]?' on':''}">${esc(c[4])}</span></td></tr>`).join('');
 
 const steps=[
@@ -344,7 +344,7 @@ document.getElementById('cmp').innerHTML=groups.map(g=>`<div class="row"><b>${es
 const next=[
 ["Live telemetry","Replace synthetic folders with SIEM, Okta and CloudTrail queries through MCP connectors.","Not started"],
 ["Act on containment","Give CONTAIN-NOW steps real tools (revoke session, disable key, isolate host) behind a per-tool approval policy.","Not started"],
-["Approvals queue","Store NEEDS-APPROVAL decisions so a person can approve or reject them in the UI.","Designed"],
+["Approvals queue","Store NEEDS-APPROVAL decisions on a server so they are shared, audited and can trigger the action.","Browser prototype"],
 ["Daily ingestion","Turn on the scheduled round 5 run with the repo secrets, and add a nightly curator pass.","Ready to enable"],
 ["Per-tenant memory","One store per customer or business unit, with a shared read-only reference store.","Not started"]];
 document.getElementById('nextrows').innerHTML=next.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="chip">${esc(r[2])}</span></td></tr>`).join('');
