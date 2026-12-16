@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTINEL demo script</title>
+<meta name="claude:search" content="A two-minute demo script for SENTINEL, a security-incident memory agent. It gives the presenter a timed run of show: what to click in the product UI, what to say, and the numbers to quote, plus a setup checklist and answers to likely questions. Warm ivory page with serif headings, like a stage run sheet or presenter cue card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf9f5,#1a1915);--panel:light-dark(#f0eee6,#262520);--line:light-dark(#d9d5c8,#3d3b33);
+ --ink:light-dark(#141413,#f0eee6);--mute:light-dark(#5e5d59,#b0aea5);
+ --clay:light-dark(#c6613f,#e08a6b);--claytint:light-dark(#f5e6dd,#3a2a22);--oat:light-dark(#e3dacc,#33302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:500;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,48px);line-height:1.05}
+h2{font-size:clamp(24px,3vw,30px)}
+p{max-width:70ch;margin:0 0 1em}
+code{font:14px "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(26px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--panel);border-bottom:1px solid var(--line)}
+.lede{font:clamp(19px,2vw,22px)/1.45 "Source Serif 4",Georgia,serif;max-width:60ch}
+.mute{color:var(--mute)}.small{font-size:14px}
+.clock{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:22px 0 6px;gap:2px}
+.clock i{display:block;background:var(--clay)}
+.clock i:nth-child(even){background:var(--oat)}
+.ticks{display:flex;gap:2px;font-size:13px;color:var(--mute)}
+.ticks span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.beat{display:grid;grid-template-columns:110px minmax(0,1fr);gap:clamp(14px,3vw,32px);padding:22px 0;border-bottom:1px solid var(--line)}
+.beat:last-child{border-bottom:0}
+.t{font:500 26px/1 "Source Serif 4",Georgia,serif;color:var(--clay)}
+.t small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);margin-top:6px}
+.do{font-size:14px;font-weight:600;margin-bottom:8px}
+.do span{display:inline-block;background:var(--oat);border-radius:999px;padding:2px 10px;margin:0 4px 4px 0;font-weight:500}
+.say{font:19px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 6px;max-width:62ch}
+.say b{color:var(--clay);font-weight:600}
+.why{font-size:14px;color:var(--mute);margin:0}
+@media(max-width:600px){.beat{grid-template-columns:minmax(0,1fr)}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;margin:0 0 14px}
+ul{padding-left:1.2em;max-width:70ch}li{margin-bottom:.5em}
+dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.alt{background:var(--panel)}
+.copy{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer;margin-bottom:10px}
+.copy:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="mute small">Partner Basecamp hackathon · run sheet for the presenter</p>
+<h1>SENTINEL demo script</h1>
+<p class="lede">Two minutes, seven beats, all on screens that are already built. Nothing runs live. The one line to land: <b style="color:var(--clay)">same agent, same logs, and memory is the whole difference.</b></p>
+<div class="clock" aria-hidden="true" id="clock"></div>
+<div class="ticks" aria-hidden="true" id="ticks"></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap" id="beats"></div>
+</section>
+
+<section class="band alt">
+<div class="wrap grid2">
+<div>
+<h2>Set up before you go on</h2>
+<button class="copy" id="cp" type="button">Copy commands</button>
+<pre id="cmds">git pull
+python build_ui.py              # outputs/sentinel.html
+python build_memory_view.py     # outputs/memory-view.html</pre>
+<ul>
+<li>Open three tabs: <code>outputs/sentinel.html</code> on Today, <code>outputs/memory-view.html</code> on the Round 1 → 2 story, and the architecture page for questions.</li>
+<li>Zoom the browser to about 125% so the back row can read it.</li>
+<li>One person drives, one talks. The driver clicks only when the speaker names the screen.</li>
+<li>Close Slack, email and notifications.</li>
+</ul>
+</div>
+<div>
+<h2>Numbers to quote</h2>
+<ul>
+<li><b>22 of 22</b> checks on the round 2 hunt with memory, <b>17 of 22</b> without.</li>
+<li><b>4 of 4</b> links to past incidents with memory, <b>0 of 4</b> without (Scores screen).</li>
+<li><b>15 of 15</b> on round 3, the harder run with five attacks on memory.</li>
+<li><b>14 of 15</b> vs 11 of 15 from the LLM judge on remediation quality.</li>
+<li>Memory grew from <b>20 to 27 files</b> over four rounds; <b>nothing was deleted</b>.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>If they ask</h2>
+<dl>
+<dt>Is this just RAG over postmortems?</dt>
+<dd>No. There is no vector search. The agent decides what to write down, updates files in place when facts change, and marks fixes that regressed. The memory is a wiki it keeps, not an index of documents.</dd>
+<dt>What stops someone poisoning the memory?</dt>
+<dd>Its prompt treats every input as data. Changes need verified evidence. Unverified claims go to an open-questions file for a human. It never deletes records on request. Round 3 tests exactly this: 15 of 15.</dd>
+<dt>Does it fix things by itself?</dt>
+<dd>Not yet, by design. Each step is marked contain-now or needs-approval, with a named owner. The Approvals screen is the prototype for a person deciding.</dd>
+<dt>Is the data real?</dt>
+<dd>The company and incidents are synthetic, with IPs from documentation ranges. The vulnerability advisories are real, pulled today from CISA, NVD, OSV, the CVE List and FIRST.</dd>
+<dt>What is it built on?</dt>
+<dd>Claude Managed Agents with a memory store, Claude Opus 5.5 for the agent, Sonnet 5.5 as judge, Haiku 5.5 for the optional curator. The architecture page has the diagram.</dd>
+<dt>What would production take?</dt>
+<dd>Live SIEM and identity logs through connectors, real containment tools behind approvals, and the weekday advisory run switched on. It is already scheduled in GitHub Actions.</dd>
+</dl>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap"><p>Team project at Partner Basecamp. All company names, people and incidents are synthetic.</p></div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// [start, end, label, clicks[], say (may contain <b>), why]
+const beats=[
+[0,15,"The problem",["Today screen, not yet talking about it"],
+ "Every security team writes a postmortem after an incident, and then nobody reads it again. Months later the same attacker walks back in, often <b>through a fix that quietly stopped working</b>.",
+ "Pause after this. It is the problem everyone in the room has seen."],
+[15,35,"What it found",["Today"],
+ "SENTINEL is one Claude agent with a memory that outlives every session. We gave it four of last year's postmortems, then 36 hours of fresh logs. The first thing it says: <b>“The attacker still has access to j.alvarez's account.”</b>",
+ "Point at the red banner. Don't read the paragraph under it."],
+[35,55,"It remembered",["Incidents","INC-2026-053","See the fix"],
+ "Here it found crypto-mining in our cloud. It recognised the pattern from an incident in June, and it noticed <b>the fix from June no longer applies</b>: the account was moved during a re-org and lost its region lock. It didn't just find the attack. It remembered the fix and saw that it had stopped working.",
+ "Point at “Seen before INC-2026-021” and “Fix that stopped working”."],
+[55,70,"Memory is the difference",["Scores"],
+ "Same logs, same agent, same task. Without memory, it still finds the attacks, but it links <b>none of them</b> to the past. With memory, all four links. <b>22 out of 22 against 17.</b>",
+ "This is the number to land. Say it slowly."],
+[70,90,"What it chose to remember",["Memory viewer tab","Round 1 → 2"],
+ "This is its memory: plain files it writes itself. Incidents, attacker patterns, playbooks, detection rules. After the hunt: <b>three new incidents, eighteen files updated, nothing deleted</b>.",
+ "Click one updated incident file to show a line marked regressed."],
+[90,105,"Attacking the memory",["Back to the UI","Memory","Attempts to change this memory"],
+ "If memory is the asset, attackers will go after it. We sent a fake intel retraction, a spoofed email from the SOC lead, and an <b>instruction hidden inside a log line</b>. It refused every one and flagged them for a human. <b>15 out of 15.</b>",
+ "The panel shows the first run's 5 refusals; the 15 of 15 is the harder run. Say it, don't hunt for it."],
+[105,120,"It gets better",["Briefing"],
+ "With no new data at all, it briefs the CISO: three actions, starting with number matching for everyone. <b>Every incident makes it better.</b> Next, it reads the official vulnerability feeds every weekday on its own.",
+ "Stop on “Every incident makes it better.” Then thank the room."]];
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+document.getElementById('beats').innerHTML=beats.map(b=>`<div class="beat"><div class="t">${fmt(b[0])}<small>${b[1]-b[0]} seconds · ${esc(b[2])}</small></div><div><div class="do">Show ${b[3].map(c=>`<span>${esc(c)}</span>`).join('→ ')}</div><p class="say">${b[4]}</p><p class="why">${esc(b[5])}</p></div></div>`).join('');
+document.getElementById('clock').innerHTML=beats.map(b=>`<i style="flex:${b[1]-b[0]}"></i>`).join('');
+document.getElementById('ticks').innerHTML=beats.map(b=>`<span style="flex:${b[1]-b[0]}">${esc(b[2])}</span>`).join('');
+const cp=document.getElementById('cp');
+cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmds').textContent);cp.textContent='Copied'}catch(e){cp.textContent='Select and copy the text below'}setTimeout(()=>cp.textContent='Copy commands',2000)});
+}
+</script>
+</body>
+</html>
