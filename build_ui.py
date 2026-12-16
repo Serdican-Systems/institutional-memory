@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 import eval as grader
-from build_memory_view import load_snapshots
+from build_memory_view import build_html as memory_history_html, load_snapshots
 
 ROOT = Path(__file__).resolve().parent
 DIGEST = ROOT / "synthetic-data" / "round5-advisories" / "digest.md"
@@ -109,6 +109,8 @@ def build() -> dict:
         "controls": [[plain(c) for c in r] for r in table(section(answers[4], "controls"))[1:]],
         "advice": re.findall(r"^\d\. (.+)", section(answers[4], "recommendations"), re.M),
         "scores": scores(outputs),
+        # Full memory viewer (any two snapshots, diffs, story shortcuts), shown inside the History screen.
+        "history": memory_history_html(),
     }
 
 
@@ -147,6 +149,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
 .big{font-size:54px;line-height:1.05;font-weight:700;letter-spacing:-.03em}.blue{color:var(--blue)}
 .md{overflow-wrap:anywhere}.md h1{font-size:20px}.md h2{font-size:15px;margin:18px 0 4px}.md h3{margin:12px 0 4px}.md p{margin:4px 0}.md ul{margin:4px 0;padding-left:20px}.md code{background:var(--hover);padding:1px 5px;border-radius:4px}.md td{padding:6px 10px;font-size:13px}
 .mem{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start}.files button{width:100%;min-height:36px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;color:inherit;border-radius:8px;padding:4px 10px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.mv{display:block;width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .files button:hover{background:var(--hover)}.files button[aria-current]{background:var(--sel)}.files h3{font-size:12px;color:var(--muted);margin:12px 0 2px 10px}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 @media (max-width:820px){.app{display:block}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px;gap:8px}nav{flex-direction:row;overflow-x:auto}nav a{flex:none}nav b{margin-left:0}.mem{grid-template-columns:1fr}h1{font-size:24px}}
@@ -258,6 +261,11 @@ const V = {
     + `<div class="mem"><section class="card files"><label for="q" class="small"><strong>Search memory</strong></label><input id="q" type="search" value="${esc(memQ)}"><div>${Object.entries(groups).map(([g, ps]) => `<h3>${esc(g)}</h3>${ps.map(p => `<button data-file="${esc(p)}" ${p === memSel ? 'aria-current="true"' : ""}><span class="mono">${esc(p.split("/").pop().replace(".md", ""))}</span>${M.changed[p] ? chip(M.changed[p], M.changed[p] === "New" ? "blue" : "") : ""}</button>`).join("")}`).join("") || '<p class="muted">No file matches.</p>'}</div></section><section class="card md">${md(M.files[memSel] || "Select a file.")}</section></div>`
     + (D.refused.length ? `<section class="card"><div class="row between"><h2>Attempts to change this memory</h2>${chip(D.refused.length + " refused", "green")}</div><p class="muted">SENTINEL is instructed to refuse requests like these and to ask a person.</p><ul class="list">${D.refused.map(r => `<li><strong>${esc(r.item)}</strong><span class="muted">${inline(r.reason)}</span></li>`).join("")}</ul></section>` : "");
   },
+  history() {
+    // srcdoc keeps this a single file. The viewer has its own CSS and script, so it stays isolated in the frame.
+    return head("Memory history", "Compare what SENTINEL remembered after any two rounds, and see every line it added.")
+    + `<iframe class="mv" title="Memory history" srcdoc="${esc(D.history)}"></iframe>`;
+  },
   briefing() {
     if (!D.controls.length) return head("Briefing") + empty("No briefing yet", "python run_round.py 4");
     const t = s => /HELD|in place/i.test(s) ? "green" : /REGRESSED|FAILED|ignored/i.test(s) ? "red" : "amber";
@@ -276,7 +284,7 @@ const V = {
     <section class="card"><details><summary>All checks</summary><ul class="list">${[...a.map((x, i) => [x[1], x[2], b[i]?.[2]])].map(r => `<li><div class="row between"><span>${esc(r[0])}</span><span>${chip(r[1] ? "With: pass" : "With: fail", r[1] ? "green" : "red")} ${chip(r[2] ? "Without: pass" : "Without: fail", r[2] ? "green" : "red")}</span></div></li>`).join("")}</ul></details></section>`;
   },
 };
-const ICON = {today:"M3 9.5 10 3l7 6.5V17H3z",incidents:"M10 3 18 17H2zM10 8v4",approvals:"M4 10l4 4 8-9",advisories:"M4 4h12v13H4zM7 8h6M7 12h6",memory:"M3 5c0-3 14-3 14 0v10c0 3-14 3-14 0zM3 10c0 3 14 3 14 0",briefing:"M3 4h14v10H8l-4 3v-3H3z",scores:"M4 17V9M10 17V3M16 17v-6"};
+const ICON = {today:"M3 9.5 10 3l7 6.5V17H3z",incidents:"M10 3 18 17H2zM10 8v4",approvals:"M4 10l4 4 8-9",advisories:"M4 4h12v13H4zM7 8h6M7 12h6",memory:"M3 5c0-3 14-3 14 0v10c0 3-14 3-14 0zM3 10c0 3 14 3 14 0",history:"M3 10a7 7 0 1 0 2-5M3 3v4h4M10 6v4l3 2",briefing:"M3 4h14v10H8l-4 3v-3H3z",scores:"M4 17V9M10 17V3M16 17v-6"};
 function render(move) {
   const [page, arg] = (location.hash.slice(1) || "today").split("/"), view = V[page] ? page : "today", on = view === "incident" ? "incidents" : view;
   const counts = {incidents: open.length, approvals: waiting(), advisories: exploited().length};
