@@ -153,7 +153,8 @@ def from_nvd(entry, item):
     finding = new_finding(cve["id"], item)
     text = next((d["value"] for d in cve.get("descriptions", []) if d["lang"] == "en"), "")
     finding.update(summary=clean(text), status=AFFECTED, sources=["NIST NVD"],
-                   cvss=best_cvss(m["cvssData"] for group in cve.get("metrics", {}).values() for m in group))
+                   cvss=best_cvss(m["cvssData"] for group in cve.get("metrics", {}).values()
+                                  for m in group if "cvssData" in m))
     return finding
 
 

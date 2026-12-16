@@ -21,7 +21,7 @@ def fake_get_json(url, params=None, body=None, headers=None, tries=2):
         cve = ["CVE-2023-45648", "CVE-2024-0001"][params["startIndex"]]
         return {"resultsPerPage": 1, "totalResults": 2, "vulnerabilities": [{"cve": {
             "id": cve, "descriptions": [{"lang": "en", "value": "From NVD"}],
-            "metrics": {"cvssMetricV31": [{"cvssData": {"version": "3.1", "baseScore": 7.5}}]}}}]}
+            "metrics": {"other": [{"source": "no cvssData here"}], "cvssMetricV31": [{"cvssData": {"version": "3.1", "baseScore": 7.5}}]}}}]}
     if url == fa.OSV_URL:
         return {"vulns": [{"id": "GHSA-x", "aliases": ["CVE-2021-44228"], "summary": "Log4Shell", "affected": [{
             "package": {"name": body["package"]["name"]}, "ranges": [{"events": [{"fixed": "2.15.0"}]}]}]}]}
