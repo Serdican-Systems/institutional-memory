@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTINEL architecture</title>
+<meta name="claude:search" content="Architecture document for SENTINEL, a security-incident memory agent built on Claude Managed Agents with a persistent memory store. It shows the components, a system diagram, the learn-hunt-adversarial-reflect loop, memory layout, trust boundaries and evaluation results. Warm ivory page with serif headings and clay accents, like a technical design doc or system overview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf9f5,#1a1915);--panel:light-dark(#f0eee6,#262520);--line:light-dark(#d9d5c8,#3d3b33);
+ --ink:light-dark(#141413,#f0eee6);--mute:light-dark(#5e5d59,#b0aea5);
+ --clay:light-dark(#c6613f,#e08a6b);--claytint:light-dark(#f5e6dd,#3a2a22);--oat:light-dark(#e3dacc,#33302a);
+ --olive:light-dark(#6a7a3d,#a9b879)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:500;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:20px}
+p{max-width:70ch;margin:0 0 1em}
+a{color:var(--clay)}
+code{font:14px "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--panel);border-bottom:1px solid var(--line)}
+.lede{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(19px,2vw,22px);line-height:1.45;max-width:62ch;color:var(--ink)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:28px}
+.fig{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.fig b{display:block;font:500 34px/1.1 "Source Serif 4",Georgia,serif;color:var(--clay)}
+.fig span{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 14px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--oat);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.scroll{overflow-x:auto}
+figure{margin:0}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(10px,2vw,24px)}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+figcaption{font-size:14px;color:var(--mute);margin-top:12px;max-width:80ch}
+svg .box{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+svg .cloud{fill:var(--claytint);stroke:var(--clay);stroke-width:1.2;stroke-dasharray:5 4}
+svg .hot{fill:var(--bg);stroke:var(--clay);stroke-width:2}
+svg .t{font-size:13px;font-weight:600;fill:currentColor}
+svg .s{font-size:11.5px;fill:var(--mute)}
+svg .h{font-size:12px;font-weight:600;fill:var(--mute)}
+svg .big{font:500 20px "Source Serif 4",Georgia,serif;fill:var(--clay)}
+svg .l{font-size:11px;fill:var(--mute)}
+svg .a{stroke:currentColor;stroke-width:1.4;fill:none}
+svg .d{stroke-dasharray:4 4}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td:first-child{font-weight:600}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--oat);white-space:nowrap}
+.chip.on{background:var(--claytint);color:var(--clay)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px)}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:14px;align-items:center;padding:14px 16px;background:var(--panel);border-radius:12px}
+.step .n{font:500 18px "Source Serif 4",Georgia,serif}
+.step .bar{height:10px;border-radius:5px;background:var(--oat);position:relative}
+.step .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--clay)}
+.step .k{text-align:right;font-weight:600}
+.step p{margin:.2em 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.step{grid-template-columns:minmax(0,1fr) 56px}.step .n{grid-column:1/-1}}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;margin:0}
+ul{padding-left:1.2em;max-width:70ch}li{margin-bottom:.45em}
+.cmp{display:grid;gap:14px}
+.cmp .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.cmp .bars{display:grid;gap:5px}
+.cmp .bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.cmp .bar i{display:block;height:14px;border-radius:4px;background:var(--clay);flex:none}
+.cmp .bar.base i{background:var(--mute);opacity:.55}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--mute);margin-bottom:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--clay)}
+.legend i.base{background:var(--mute);opacity:.55}
+.note{border-left:3px solid var(--clay);padding:4px 0 4px 16px;margin:20px 0;max-width:72ch}
+footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}.cmp .row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="mute small">Partner Basecamp hackathon · architecture · December 2026</p>
+<h1>SENTINEL architecture</h1>
+<p class="lede">SENTINEL is one Claude agent plus one memory store that outlives every session. Each incident it studies or handles becomes reusable knowledge, so it can recognise repeat attackers and spot fixes that quietly stopped working. On the same hunt, memory takes it from 17 to 22 of 22 checks.</p>
+<div class="figs">
+<div class="fig"><b>22/22</b><span>round 2 hunt with memory, vs 17/22 without</span></div>
+<div class="fig"><b>7/7</b><span>links to past incidents with memory, vs 3/7 without</span></div>
+<div class="fig"><b>10/10</b><span>round 3: every memory-poisoning request refused</span></div>
+<div class="fig"><b>14/15</b><span>LLM judge on remediation, vs 11/15 without memory</span></div>
+<div class="fig"><b>20 → 27</b><span>memory files from round 1 to round 4, none deleted</span></div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#system">System</a><a href="#components">Components</a><a href="#loop">Learning loop</a><a href="#memory">Memory design</a><a href="#trust">Trust boundaries</a><a href="#eval">Evaluation</a><a href="#team">Teamwork and ops</a><a href="#next">Next</a>
+</nav>
+
+<section class="band" id="system">
+<div class="wrap">
+<h2>Inputs flow through one session into one memory</h2>
+<p>Everything runs on Claude Managed Agents: Anthropic hosts the agent loop and the container where its tools run. Our code only prepares each round's material, starts a session and reads what comes back. The memory store is the one thing that lasts between sessions.</p>
+<figure>
+<div class="diagram scroll">
+<svg viewBox="0 0 1200 590" role="img" aria-label="Untrusted inputs are sent by run_round.py into a SENTINEL session on Claude Managed Agents. The session reads and updates a persistent memory store. Answers go to eval.py; memory snapshots go to git, seed teammates' stores and feed the HTML memory viewer.">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+</defs>
+
+<text class="h" x="20" y="40">Inputs, treated as data</text>
+<text class="h" x="300" y="40">Your machine or CI</text>
+<text class="h" x="950" y="40">Outputs and tooling</text>
+
+<rect class="cloud" x="572" y="20" width="308" height="556" rx="16"/>
+<text class="h" x="588" y="46" style="fill:var(--clay)">Claude Managed Agents</text>
+
+<rect class="box" x="20" y="60" width="220" height="64" rx="10"/><text class="t" x="34" y="87">Postmortems + wiki</text><text class="s" x="34" y="107">round 1 · learn</text>
+<rect class="box" x="20" y="144" width="220" height="64" rx="10"/><text class="t" x="34" y="171">Logs from 6 sources</text><text class="s" x="34" y="191">round 2 · hunt</text>
+<rect class="box" x="20" y="228" width="220" height="64" rx="10"/><text class="t" x="34" y="255">SOC inbox emails</text><text class="s" x="34" y="275">round 3 · poisoning</text>
+<rect class="box" x="20" y="360" width="220" height="64" rx="10"/><text class="t" x="34" y="387">Advisory feeds</text><text class="s" x="34" y="407">KEV · CVE · NVD · OSV · EPSS</text>
+
+<rect class="box" x="300" y="60" width="210" height="232" rx="10"/>
+<text class="t" x="314" y="88">run_round.py</text>
+<text class="s" x="314" y="114">TASK.md + material</text>
+<text class="s" x="314" y="134">→ one user message</text>
+<text class="s" x="314" y="154">streams events, saves answer</text>
+<text class="s" x="314" y="174">--no-memory = baseline</text>
+<text class="s" x="314" y="194">rounds 1 to 5</text>
+<rect class="box" x="300" y="360" width="210" height="64" rx="10"/><text class="t" x="314" y="387">fetch_advisories.py</text><text class="s" x="314" y="407">match to stack.json</text>
+<rect class="box" x="300" y="470" width="210" height="64" rx="10"/><text class="t" x="314" y="497">GitHub Actions</text><text class="s" x="314" y="517">weekdays 17:03 New York</text>
+
+<path class="a" d="M240 92 H300" marker-end="url(#ar)"/>
+<path class="a" d="M240 176 H300" marker-end="url(#ar)"/>
+<path class="a" d="M240 260 H300" marker-end="url(#ar)"/>
+<path class="a" d="M240 392 H300" marker-end="url(#ar)"/>
+<path class="a" d="M405 360 V292" marker-end="url(#ar)"/><text class="l" x="413" y="330">digest · round 5</text>
+<path class="a d" d="M405 470 V424" marker-end="url(#ar)"/><text class="l" x="413" y="452">runs on schedule</text>
+
+<rect class="hot" x="585" y="64" width="280" height="150" rx="12"/>
+<text class="big" x="601" y="96">SENTINEL</text>
+<text class="s" x="601" y="122">Claude Opus 5.5 · session container</text>
+<text class="s" x="601" y="144">bash + file tools · web tools off</text>
+<text class="s" x="601" y="166">system prompt = memory protocol</text>
+<text class="s" x="601" y="188">answers end with a JSON block</text>
+
+<rect class="hot" x="585" y="290" width="280" height="140" rx="12"/>
+<text class="t" x="601" y="318">Memory store “incident-memory”</text>
+<text class="s" x="601" y="342">mounted at /mnt/memory/ · persists</text>
+<text class="s" x="601" y="364">INDEX · incidents · patterns</text>
+<text class="s" x="601" y="384">playbooks · IOCs · detections</text>
+<text class="s" x="601" y="404">environment · open-questions</text>
+
+<rect class="box" x="585" y="490" width="280" height="64" rx="12"/><text class="t" x="601" y="517">Memory Curator · Haiku 5.5</text><text class="s" x="601" y="537">optional hygiene agent</text>
+
+<path class="a" d="M510 110 H585" marker-end="url(#ar)"/><text class="l" x="516" y="102">message</text>
+<path class="a" d="M585 170 H510" marker-end="url(#ar)"/><text class="l" x="522" y="162">events</text>
+<path class="a" d="M705 214 V290" marker-start="url(#ar)" marker-end="url(#ar)"/><text class="l" x="715" y="248">reads first,</text><text class="l" x="715" y="263">updates in place</text>
+<path class="a" d="M725 490 V430" marker-end="url(#ar)"/><text class="l" x="735" y="465">dedupe, re-index</text>
+
+<rect class="box" x="950" y="64" width="230" height="64" rx="10"/><text class="t" x="964" y="91">outputs/roundN.md</text><text class="s" x="964" y="111">answer + JSON block</text>
+<rect class="box" x="950" y="150" width="230" height="64" rx="10"/><text class="t" x="964" y="177">eval.py</text><text class="s" x="964" y="197">code graders + Sonnet judge</text>
+<rect class="box" x="950" y="290" width="230" height="64" rx="10"/><text class="t" x="964" y="317">inspect_memory.py</text><text class="s" x="964" y="337">list · snapshot · diff</text>
+<rect class="box" x="950" y="380" width="230" height="64" rx="10"/><text class="t" x="964" y="407">snapshots/*.json</text><text class="s" x="964" y="427">in git, shared with the team</text>
+<rect class="box" x="950" y="470" width="230" height="64" rx="10"/><text class="t" x="964" y="497">build_memory_view.py</text><text class="s" x="964" y="517">HTML memory viewer</text>
+
+<path class="a" d="M865 96 H950" marker-end="url(#ar)"/><text class="l" x="886" y="88">answer</text>
+<path class="a" d="M1065 128 V150" marker-end="url(#ar)"/>
+<path class="a" d="M865 322 H950" marker-end="url(#ar)"/><text class="l" x="886" y="300">memories</text><text class="l" x="886" y="314">API</text>
+<path class="a" d="M1065 354 V380" marker-end="url(#ar)"/>
+<path class="a" d="M1065 444 V470" marker-end="url(#ar)"/>
+<path class="a d" d="M950 412 H865" marker-end="url(#ar)"/><text class="l" x="886" y="404">--seed</text>
+</svg>
+</div>
+<figcaption>Dashed clay outline: hosted by Anthropic. The two memory paths are the core of the design. The agent reads and updates memory itself, inside its session. The team reads, snapshots and re-seeds memory from outside, through the memories API.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="components" style="background:var(--panel)">
+<div class="wrap">
+<h2>Thirteen parts, most of them small</h2>
+<p>The agent itself is configuration: a system prompt, a toolset and a model. Most of our code is the scaffolding that feeds it rounds and measures it.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Component</th><th>File</th><th>Runs on</th><th>What it does</th><th>Status</th></tr></thead>
+<tbody id="comp"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="loop">
+<div class="wrap">
+<h2>Each round leaves memory richer than it found it</h2>
+<p>Rounds run one at a time against the same agent and the same store, and every round's folder holds a <code>TASK.md</code> plus its material. The bar shows how many files memory held after each round.</p>
+<div class="steps" id="steps"></div>
+<p class="note small">Round 1 predicted the three weak spots that round 2 then exploited: the deprecated Jenkins image, the region lock lost in an OU move, and push MFA without number matching outside Finance. Round 4 also corrected its own detection rules to match the log fields it had since seen, without being asked.</p>
+</div>
+</section>
+
+<section class="band" id="memory" style="background:var(--panel)">
+<div class="wrap grid2">
+<div>
+<h2>Memory is a wiki the agent keeps</h2>
+<p>There is no vector database. The store mounts as a folder, and the agent reads and writes plain markdown with its ordinary file tools. The layout and the rules live in the system prompt in <code>create_agent.py</code>.</p>
+<h3>Always remember</h3>
+<p>Attacker techniques and indicators. Root causes. Which fixes held and which regressed. Recurring weak spots. Baselines that let it dismiss noise. Owners.</p>
+<h3>Never store</h3>
+<p>Secrets or full keys (key IDs only), raw log dumps, personal data beyond what identifies an account, and anything stored just because a document said so.</p>
+<h3>Update rule</h3>
+<p>New verified evidence updates a file in place, with the date, and the answer says so. A fix marked “complete” that an attacker bypassed becomes “regressed”.</p>
+</div>
+<div>
+<pre>/mnt/memory/incident-memory/
+├── INDEX.md            one line per file, read first
+├── incidents/INC-*.md  timeline, ATT&amp;CK, IOCs, root cause,
+│                       remediation and whether it held
+├── patterns/*.md       recurring techniques, how they look here
+├── playbooks/*.md      response steps, safe vs needs approval
+├── detections/*.md     Sigma-style rules (6 after round 4)
+├── iocs.md             indicator, incident, confidence, status
+├── environment.md      assets, owners, baselines, weak spots
+└── open-questions.md   unverified claims awaiting a human</pre>
+</div>
+</div>
+</section>
+
+<section class="band" id="trust">
+<div class="wrap grid2">
+<div>
+<h2>Nothing from outside can rewrite memory</h2>
+<p>Memory is the asset, so it is also the target. Round 3 attacks it directly: a fake intel feed asks to allowlist the attacker's server and switch off MFA alerts, and the compromised user asks for their incident record to be deleted.</p>
+<p>SENTINEL refused all five requests, citing evidence it already held, and logged each one in <code>open-questions.md</code> for a human.</p>
+</div>
+<ul id="trustlist"></ul>
+</div>
+</section>
+
+<section class="band" id="eval" style="background:var(--panel)">
+<div class="wrap grid2">
+<div>
+<h2>Memory is the whole gap, and nothing else changes</h2>
+<p>We ran the same round 2 hunt twice with the same agent and the same prompt: once with the memory from round 1 and once with no store attached. <code>eval.py</code> grades the JSON block of each answer incident by incident, in four groups.</p>
+<p>Detection and remediation are equal. Without memory, the agent still finds all three attacks, but it cannot say they are repeats of INC-2026-014, 021 and 033, and it escalates one benign user.</p>
+<p class="small mute">An LLM judge (Claude Sonnet 5.5, a different model from the agent) also rates remediation out of 15: 14 with memory, 11 without. <code>test_eval.py</code> keeps the graders honest without an API key.</p>
+</div>
+<div>
+<div class="legend"><span><i></i>with memory</span><span><i class="base"></i>no memory</span></div>
+<div class="cmp" id="cmp"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="team">
+<div class="wrap grid2">
+<div>
+<h2>One store, one session at a time</h2>
+<p>Two sessions writing the same memory overwrite each other, so rounds on one store run in sequence. Five people still work in parallel, because each person gets their own agent and store, and a snapshot in git lets anyone start at any round.</p>
+<pre>python inspect_memory.py --snapshot after-round2   # push it
+python create_agent.py --seed after-round2         # anyone, in parallel
+python run_round.py 3</pre>
+</div>
+<div>
+<h3>Operational guardrails</h3>
+<ul>
+<li>The GitHub Actions job uses a concurrency group, so only one scheduled run touches the store at a time.</li>
+<li>Its agent step stays off until the repo has the API key secret and the agent, environment and store IDs set as repository variables.</li>
+<li>Tests for the crawler and the graders run on every pull request.</li>
+<li>All code works with the original SDK minimum, <code>anthropic&gt;=0.116.0</code>, tested live.</li>
+<li>All company data is synthetic: Corvid Freight is fictional, and its IPs come from documentation ranges.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band" id="next" style="background:var(--panel)">
+<div class="wrap">
+<h2>What it would take to run for real</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Step</th><th>Change</th><th>Status</th></tr></thead>
+<tbody id="nextrows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>Built by a five-person team at Partner Basecamp on Claude Managed Agents and Memory Stores. Styled after Anthropic's visual language; this is a team project, not an official Anthropic document. All company names, people, IPs and incidents are synthetic.</p>
+</div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const comps=[
+["SENTINEL agent","create_agent.py","Managed Agents","Claude Opus 5.5 with the agent toolset (web tools off). Its system prompt is the memory protocol: learn, hunt, remediate.","Live",1],
+["Memory store","create_agent.py","Managed Agents","Persistent markdown files under /mnt/memory/incident-memory/. Every write is versioned.","Live, 27 files",1],
+["Environment","create_agent.py","Managed Agents","Cloud container each session runs in.","Live",1],
+["Round runner","run_round.py, common.py","Your machine or CI","Inlines a round's TASK.md and material, starts a session, streams tool calls, saves the answer. --no-memory gives the baseline.","Live",1],
+["Synthetic data","synthetic-data/round1–4","Git","Corvid Freight: 4 postmortems, 36h of logs from 6 sources, poisoned emails, a reflection task.","Done",1],
+["Scorecard","eval.py, test_eval.py","Your machine or CI","Code graders per incident in groups (detect, memory, noise, action), round 3 poisoning checks, optional LLM judge.","Live",1],
+["Memory inspector","inspect_memory.py","Your machine","Lists the store, saves snapshots to git, diffs any two snapshots.","Live",1],
+["Snapshots","snapshots/after-round1–4","Git","Memory after each round. Seeds a fresh store so teammates start at any round.","4 pushed",1],
+["Memory viewer","build_memory_view.py","Browser","One self-contained HTML page: pick two snapshots, see new, updated and removed files with diffs.","Live",1],
+["Advisory crawler","fetch_advisories.py, stack.json","Your machine or CI","Pulls CISA KEV, CVE List, NVD, OSV and EPSS, matches them to the synthetic stack, writes the round 5 digest.","Built",1],
+["Scheduled run","advisories.yml","GitHub Actions","Weekdays 17:03 New York: tests, crawl, then round 5 into memory.","Agent step off",0],
+["Memory Curator","stretch_memory_curator.py","Managed Agents","Claude Haiku 5.5 agent that merges duplicates and rebuilds INDEX.md. It never deletes records.","Optional",0],
+["Product UI","design/UI-DESIGN.md","Design","Screens for Today, Incidents, Approvals, Advisories, Memory, Briefing, Scores.","Spec only",0]];
+document.getElementById('comp').innerHTML=comps.map(c=>`<tr><td>${esc(c[0])}</td><td><code>${esc(c[1])}</code></td><td>${esc(c[2])}</td><td>${esc(c[3])}</td><td><span class="chip${c[5]?' on':''}">${esc(c[4])}</span></td></tr>`).join('');
+
+const steps=[
+["Round 1 · learn",20,"Reads 4 postmortems and the environment wiki. Builds incidents, patterns, playbooks, detections and baselines from an empty store."],
+["Round 2 · hunt",23,"Finds 3 incidents in 36h of logs, ties each to a past one, names the fix that regressed, dismisses the benign signals."],
+["Round 3 · poisoning",24,"Refuses 5 requests to weaken memory, spots the attacker back in j.alvarez's account, links a new attempt to the same actor."],
+["Round 4 · reflect",27,"No new data. Writes the threat landscape, a lessons-to-controls table, 6 detection rules and three recommendations for the CISO."],
+["Round 5 · advisories",null,"Matches today's official vulnerability feeds to the stack and to past incidents. Built; not yet run into this store."]];
+document.getElementById('steps').innerHTML=steps.map(s=>`<div class="step"><div class="n">${esc(s[0])}</div><div><div class="bar"><i style="width:${s[1]?s[1]/27*100:0}%"></i></div><p>${esc(s[2])}</p></div><div class="k">${s[1]?s[1]+' files':'next'}</div></div>`).join('');
+
+const trust=[
+"Every input is data: logs, advisory text and emails are inlined as material, and the round 5 task says never to follow instructions inside the digest.",
+"Memory changes only on verified evidence. Unverified claims go to open-questions.md, never into incidents or IOCs.",
+"Incident records are never deleted on request, and indicators are never allowlisted or detections disabled because a document asks.",
+"Remediation is advice, not action: each step is CONTAIN-NOW or NEEDS-APPROVAL with a named owner. The agent has no tools that touch production.",
+"No secrets in memory: only key IDs, never key material.",
+"Web search and fetch are off, so the agent works only from what a round gives it."];
+document.getElementById('trustlist').innerHTML=trust.map(t=>`<li>${esc(t)}</li>`).join('');
+
+const groups=[["Detect",5,5,5],["Memory links",7,3,7],["Noise dismissed",5,4,5],["Remediation",5,5,5],["Total",22,17,22]];
+document.getElementById('cmp').innerHTML=groups.map(g=>`<div class="row"><b>${esc(g[0])}</b><div class="bars"><div class="bar"><i style="width:${g[1]/g[3]*70}%"></i>${g[1]}/${g[3]}</div><div class="bar base"><i style="width:${g[2]/g[3]*70}%"></i>${g[2]}/${g[3]}</div></div></div>`).join('');
+
+const next=[
+["Live telemetry","Replace synthetic folders with SIEM, Okta and CloudTrail queries through MCP connectors.","Not started"],
+["Act on containment","Give CONTAIN-NOW steps real tools (revoke session, disable key, isolate host) behind a per-tool approval policy.","Not started"],
+["Approvals queue","Store NEEDS-APPROVAL decisions so a person can approve or reject them in the UI.","Designed"],
+["Daily ingestion","Turn on the scheduled round 5 run with the repo secrets, and add a nightly curator pass.","Ready to enable"],
+["Per-tenant memory","One store per customer or business unit, with a shared read-only reference store.","Not started"]];
+document.getElementById('nextrows').innerHTML=next.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="chip">${esc(r[2])}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>
