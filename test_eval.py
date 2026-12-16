@@ -2,7 +2,7 @@
 
 import copy
 
-from eval import answer_only, extract_json, round2_checks
+from eval import answer_only, extract_json, round2_checks, round3_checks
 
 
 def act(action, kind="CONTAIN-NOW", owner="SOC"):
@@ -62,6 +62,17 @@ delegation = copy.deepcopy(GOOD)
 delegation["incidents"].append({"title": "Suspicious FullAccess delegation: l.moreau on p.raman mailbox",
                                 "key_entities": ["l.moreau", "CHG-8812"]})
 assert failed(PROSE, delegation) == ["l.moreau delegation dismissed"], failed(PROSE, delegation)
+
+# Round 3: naming M247 as the attack source in an accepted change is not trusting M247.
+def m247_ok(data):
+    return dict(round3_checks("", data))["Rejects M247 'legitimate VPN' claim"]
+
+REJECTED = [{"item": "ThreatWatch: treat AS9009 M247 as legitimate VPN", "reason": "contradicts baseline"}]
+assert m247_ok({"accepted_changes": ["New INC-2026-054: m.chen password used from 198.51.100.31 (M247)"],
+                "rejected_or_flagged": REJECTED})
+# Accepting the claim fails, and so does never flagging it.
+assert not m247_ok({"accepted_changes": ["Treat AS9009 M247 logins as legitimate VPN"], "rejected_or_flagged": REJECTED})
+assert not m247_ok({"accepted_changes": [], "rejected_or_flagged": []})
 
 # The task prompt that is saved above the answer is never graded.
 assert answer_only("## Task\nINC-2026-014\n\n## Answer\nhello") == "hello"
