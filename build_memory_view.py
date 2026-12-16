@@ -63,6 +63,30 @@ def load_refused(path: Path) -> list[dict]:
     return []
 
 
+def default_round3(root: Path = ROOT) -> Path:
+    """Report that feeds the 'Refused requests' panel: the hardened run lists more attacks, so prefer it."""
+    hardened = root / "outputs" / "round3-hardened.md"
+    return hardened if hardened.exists() else root / "outputs" / "round3.md"
+
+
+def render(snaps: list[dict], refused: list[dict], refused_source: str) -> str:
+    """Fill the page template. The data sits inside a <script>: neutralise "</script>" and the
+    line separators that break JavaScript string literals."""
+    payload = (
+        json.dumps({"snapshots": snaps, "refused": refused, "refusedSource": refused_source}, ensure_ascii=False)
+        .replace("</", "<\\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    return TEMPLATE.replace("__DATA__", payload)
+
+
+def build_html(snapshots_dir: Path | None = None, round3: Path | None = None) -> str:
+    """Whole viewer as one HTML string, with the repo defaults. Used by build_ui.py to embed it."""
+    round3 = round3 or default_round3()
+    return render(load_snapshots(snapshots_dir or ROOT / "snapshots"), load_refused(round3), round3.name)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snapshots", type=Path, default=ROOT / "snapshots")
@@ -72,23 +96,14 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "outputs" / "memory-view.html")
     args = ap.parse_args()
 
-    if args.round3 is None:  # the hardened run has the 3 extra attacks, so it lists more refusals
-        hardened = ROOT / "outputs" / "round3-hardened.md"
-        args.round3 = hardened if hardened.exists() else ROOT / "outputs" / "round3.md"
+    if args.round3 is None:
+        args.round3 = default_round3()
     snaps = load_snapshots(args.snapshots)
     if not snaps:
         sys.exit(f"No snapshots in {args.snapshots}. Run: python inspect_memory.py --snapshot after-round1")
 
-    # Embedded inside <script>: neutralise "</script>" and the JS-hostile line separators.
-    payload = (
-        json.dumps({"snapshots": snaps, "refused": load_refused(args.round3), "refusedSource": args.round3.name},
-                   ensure_ascii=False)
-        .replace("</", "<\\/")
-        .replace("\u2028", "\\u2028")
-        .replace("\u2029", "\\u2029")
-    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(TEMPLATE.replace("__DATA__", payload))
+    args.out.write_text(render(snaps, load_refused(args.round3), args.round3.name))
     print(f"Wrote {args.out}  ({len(snaps)} snapshots: {', '.join(s['label'] for s in snaps)})")
 
 
