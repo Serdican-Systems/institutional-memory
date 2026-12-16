@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SENTINEL: know what to fix first</title>
+<!-- Arrow keys, space or click: change slide. N: speaker notes. F: full screen. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400..700&display=swap">
+<style>:root{--ink:#1d1d1b;--soft:#55554f;--paper:#fafaf8;--navy:#14213d;--blue:#2a5bd7;--pale:#e6edfc;--line:#d9d8d2}
+section{padding:96px 128px;background:#fafaf8;color:#1d1d1b;font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;letter-spacing:-0.02em}
+p{margin:0;font-size:30px;line-height:1.35}
+h2{font-size:64px;line-height:1.1;font-weight:700}
+h3{font-size:36px;line-height:1.2;font-weight:700}
+.dark{background:#14213d;color:#fafaf8}
+.cover{justify-content:space-between}
+.cover h1{font-size:150px;line-height:1;font-weight:700}
+.cover .brand{font-size:36px;font-weight:600;color:#a9c1ff;letter-spacing:.06em}
+.cover .sub{font-size:44px;line-height:1.3;color:#dbe4fb;width:1300px}
+.flow{display:flex;align-items:stretch;gap:24px;margin-top:40px}
+.arrow{display:flex;align-items:center}
+.box{background:#ffffff;border:2px solid #d9d8d2;border-radius:20px;padding:30px 32px;width:450px;display:flex;flex-direction:column;gap:12px}
+.box p{font-size:28px;color:#55554f}
+.agent{background:#2a5bd7;border-radius:20px;padding:30px 36px;flex:1;display:flex;flex-direction:column;gap:12px;color:#ffffff}
+.agent p{font-size:28px;color:#ffffff}
+.updown{display:flex;justify-content:center;gap:28px;margin:12px 0;align-items:center}
+.updown p{font-size:26px;color:#55554f}
+.memory{background:#e6edfc;border-radius:20px;padding:30px 36px;display:flex;gap:48px}
+.memory .name{width:380px;display:flex;flex-direction:column;gap:8px}
+.memory .col{flex:1;display:flex;flex-direction:column;gap:8px}
+.memory p{font-size:28px;color:#33332f}
+.score{display:flex;gap:64px;margin-top:56px;align-items:flex-end}
+.score .side{flex:1;display:flex;flex-direction:column;gap:12px}
+.num{font-family:'Space Grotesk',Arial,sans-serif;font-size:190px;line-height:1;font-weight:700;letter-spacing:-0.04em}
+.num.on{color:#2a5bd7}.num.off{color:#77766f}
+.side .label{font-size:34px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:64px}
+.three .cell{border-top:4px solid #1d1d1b;padding-top:24px;display:flex;flex-direction:column;gap:10px}
+.three p{color:#55554f}
+.note{font-size:26px;color:#55554f;margin-top:auto}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px}
+.step{background:#223358;border-radius:20px;padding:34px 32px;display:flex;flex-direction:column;gap:16px}
+.step .kind{font-size:28px;font-weight:600;color:#a9c1ff}
+.step p{color:#dbe4fb}
+.step h3{color:#ffffff;font-size:38px}
+.next{margin-top:auto;display:flex;gap:40px;align-items:baseline}
+.next h3{color:#a9c1ff;font-size:34px;width:200px}
+.next p{flex:1;color:#dbe4fb}
+h2{font-size:72px}
+.flow{margin-top:44px;gap:20px}
+.box{width:470px;padding:36px 34px;gap:16px}.agent{padding:36px 38px;gap:16px}
+.box h3,.agent h3,.memory h3{font-size:42px}
+.box p,.agent p,.memory p{font-size:33px}
+.updown{margin:16px 0}.updown p{font-size:30px}
+.memory{padding:36px 38px;gap:44px}
+.num{font-size:230px}.side .label{font-size:40px}
+.three{margin-top:72px}.three h3{font-size:44px}.three p{font-size:34px}
+.note{font-size:28px}
+.steps{margin-top:64px;gap:24px}.step{padding:44px 32px;gap:22px}
+.step .kind{font-size:34px}.step h3{font-size:46px}.step p{font-size:35px}
+.next h3{font-size:40px;width:260px}.next p{font-size:34px}
+.gains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:56px}
+.gain{background:#ffffff;border:2px solid #d9d8d2;border-radius:20px;padding:40px 38px;display:flex;flex-direction:column;gap:18px}
+.gain .pain{font-size:32px;color:#55554f}.gain .num{font-size:150px}.gain h3{font-size:44px}.gain p{font-size:33px}
+
+body{margin:0;background:#0c1426;overflow:hidden}section{position:fixed;left:50%;top:50%;width:1920px;height:1080px;box-sizing:border-box;transform:translate(-50%,-50%) scale(var(--k,1));visibility:hidden}section.on{visibility:visible}
+aside{display:none;position:absolute;left:0;right:0;bottom:0;background:#000000e6;color:#fff;font:30px/1.4 Arial,sans-serif;padding:32px 128px}.notes aside{display:block}
+@media print{@page{size:1920px 1080px;margin:0}body{overflow:visible}section{position:relative;left:0;top:0;transform:none;visibility:visible;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<section id="cover" class="dark cover">
+<p class="brand">SENTINEL</p>
+<div style="display:flex;flex-direction:column;gap:48px">
+<h1 style="font-size:132px">Know what to fix first, and how to fix it</h1>
+<p class="sub">SENTINEL is an AI security analyst. It learns from your past incidents, checks official security advisories against the tools you run, and writes the fix.</p>
+</div>
+<p class="brand" style="font-size:28px;letter-spacing:0;font-weight:400">Anthropic Basecamp, December 2026</p>
+<aside>15 seconds. SENTINEL is an AI security analyst. It knows your past incidents and the tools you run. It checks official sources for new holes every weekday. Then it tells your team what to fix first, and how.</aside>
+</section>
+
+<section id="results">
+<h2>What your security team gets</h2>
+<div class="gains">
+<div class="gain"><p class="pain">Too many alerts</p><p class="num on">3</p><h3>real attacks found</h3><p>From 36 hours of logs. It set aside 9 harmless signals and said why.</p></div>
+<div class="gain"><p class="pain">New security holes every day</p><p class="num on">10</p><h3>holes to fix first</h3><p>From 148 matches with our tools. Attackers already use these 10.</p></div>
+<div class="gain"><p class="pain">The same attack comes back</p><p class="num on">3 of 3</p><h3>traced to an old incident</h3><p>It shows which old fix failed, so the new one can last.</p></div>
+</div>
+<p class="note">Results from our test on a made-up company. The security advisories are real, from 16 December.</p>
+<aside>25 seconds. Three problems every security team has. Too many alerts: it read 36 hours of logs and found the 3 real attacks. New holes every day: it cut 148 matches down to the 10 that attackers already use. The same attack comes back: it traced all 3 to an earlier incident and showed which fix had failed. If asked: without its memory, the same agent made none of those links.</aside>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<div class="flow">
+<div class="box"><h3>What goes in</h3><p>Your incidents and logs</p><p>The tools you run</p><p>5 official advisory sources, checked every weekday</p><p>Vulnerability scans (next)</p></div>
+<div class="arrow"><svg aria-hidden="true" width="64" height="48" viewBox="0 0 64 48"><path fill="#2a5bd7" d="M0 16h38V0l26 24-26 24V32H0z"/></svg></div>
+<div class="agent"><h3>SENTINEL</h3><p>Finds real attacks in the logs</p><p>Matches new holes to your tools</p><p>Writes each fix, step by step</p></div>
+<div class="arrow"><svg aria-hidden="true" width="64" height="48" viewBox="0 0 64 48"><path fill="#2a5bd7" d="M0 16h38V0l26 24-26 24V32H0z"/></svg></div>
+<div class="box"><h3>What you get</h3><p>A short list: fix this first</p><p>Steps and an owner for each fix</p><p><b>A person approves risky steps</b></p></div>
+</div>
+<div class="updown"><p>looks up</p><svg aria-hidden="true" width="44" height="56" viewBox="0 0 44 56"><path fill="#2a5bd7" d="M14 56V30H0L22 0l22 30H30v26z"/></svg><svg aria-hidden="true" width="44" height="56" viewBox="0 0 44 56"><path fill="#2a5bd7" d="M14 0v26H0l22 30 22-30H30V0z"/></svg><p>updates</p></div>
+<div class="memory">
+<div class="name"><h3>Your security knowledge</h3></div>
+<div class="col"><h3>What it keeps</h3><p>Past incidents, how attackers work, who owns what, what is normal</p></div>
+<div class="col"><h3>What it updates</h3><p>New attacks, and which fixes held or stopped working</p></div>
+</div>
+<aside>30 seconds. On the left, what goes in: your incidents and logs, the tools you run, and five official sources such as CISA and NIST. In the middle, SENTINEL finds attacks, matches new holes to your tools, and writes the fix. On the right, your team gets a short list, and a person approves anything risky. Underneath is its knowledge, which it updates after every incident. Scan upload is the next step and is not built yet. Today the advisory matching runs as its own step and feeds the same screen.</aside>
+</section>
+
+<section id="demo" class="dark">
+<h2>Live demo: from problem to fix</h2>
+<div class="steps">
+<div class="step"><p class="kind">1. Today</p><h3>See what to fix</h3><p>4 problems in plain words, most urgent first.</p></div>
+<div class="step"><p class="kind">2. Details</p><h3>See why</h3><p>The same attack happened in April, and the April fix had a gap.</p></div>
+<div class="step"><p class="kind">3. Fix this</p><h3>Apply the fix</h3><p>Steps run one by one, then stop for approval. Simulated today.</p></div>
+<div class="step"><p class="kind">4. Advisories</p><h3>Stay ahead</h3><p>10 holes in our tools that attackers already use, with a fix for each.</p></div>
+</div>
+<div class="next"><h3>What is next</h3><p>Upload scans, connect to real sign-in and cloud systems, and run fixes for real after approval.</p></div>
+<aside>Then switch to the live page, one minute. 1: Today, four problems, three from the first hunt and one from a later round. 2: Details on the first one, now and April side by side. 3: Click Fix this and say that it is a simulation. 4: Advisories, the ten holes to fix first. Finish with: it tells you what to fix, shows you why, and a person stays in control.</aside>
+</section>
+
+<script>
+const S=[...document.querySelectorAll("section")];let n=Math.min(S.length,Math.max(1,+location.hash.slice(1)||1))-1;
+const show=i=>{n=Math.min(S.length-1,Math.max(0,i));S.forEach((s,k)=>s.classList.toggle("on",k===n));history.replaceState(null,"","#"+(n+1))};
+const fit=()=>document.body.style.setProperty("--k",Math.min(innerWidth/1920,innerHeight/1080));
+addEventListener("resize",fit);addEventListener("click",e=>show(n+(e.clientX<innerWidth/4?-1:1)));
+addEventListener("keydown",e=>{const k=e.key;if(["ArrowRight","PageDown"," "].includes(k))show(n+1);else if(["ArrowLeft","PageUp"].includes(k))show(n-1);else if(k==="n")document.body.classList.toggle("notes");else if(k==="f")document.documentElement.requestFullscreen()});
+fit();show(n);
+</script></body></html>
