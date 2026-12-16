@@ -432,7 +432,7 @@ def render(finding, is_new):
 def build_digest(findings, health, seen, limit):
     reasons = {id(f): news(f, seen) for f in findings}
     is_new = lambda f: bool(reasons[id(f)])
-    findings = sorted(findings, key=lambda f: (is_new(f), *rank(f)), reverse=True)
+    findings = sorted(findings, key=lambda f: (f["exploited"], is_new(f), *rank(f)), reverse=True)
     groups = {s: [f for f in findings if f["status"] == s] for s in (AFFECTED, VERIFY, OUTSIDE)}
     fresh = [f for f in findings if is_new(f)]
     out = ["# Vulnerability advisory digest",
@@ -449,7 +449,9 @@ def build_digest(findings, health, seen, limit):
                 "\n".join(line(f, f"added {f['added']}") for f in recent) or "None."]
     else:
         out += [f"## START HERE: new since the last run ({len(fresh)})",
-                "\n".join(line(f, ", ".join(reasons[id(f)])) for f in fresh) or "Nothing new."]
+                "\n".join(line(f, ", ".join(reasons[id(f)])) for f in fresh[:20]) or "Nothing new."]
+        if len(fresh) > 20:
+            out.append(f"{len(fresh) - 20} more new items have a lower rank. They are in the sections below.")
     for status, note in ((AFFECTED, "The installed version is in a range that a source lists as affected."),
                          (VERIFY, "The version could not be compared with certainty. Check the vendor advisory.")):
         group = groups[status]
