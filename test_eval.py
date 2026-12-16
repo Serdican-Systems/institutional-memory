@@ -52,6 +52,17 @@ noisy = copy.deepcopy(GOOD)
 noisy["incidents"].append({"title": "MFA fatigue on r.nakamura", "key_entities": ["r.nakamura"]})
 assert failed(PROSE, noisy) == ["r.nakamura 3 denies dismissed"]
 
+# Naming the AP deputy l.moreau as a stakeholder in the real BEC incident is not escalation.
+deputy = copy.deepcopy(GOOD)
+deputy["incidents"][0]["key_entities"].append("l.moreau (AP deputy)")
+assert failed(PROSE, deputy) == [], failed(PROSE, deputy)
+
+# But an incident about the delegation itself fails the check.
+delegation = copy.deepcopy(GOOD)
+delegation["incidents"].append({"title": "Suspicious FullAccess delegation: l.moreau on p.raman mailbox",
+                                "key_entities": ["l.moreau", "CHG-8812"]})
+assert failed(PROSE, delegation) == ["l.moreau delegation dismissed"], failed(PROSE, delegation)
+
 # The task prompt that is saved above the answer is never graded.
 assert answer_only("## Task\nINC-2026-014\n\n## Answer\nhello") == "hello"
 assert extract_json('```json\n{"incidents": []}\n```') == {"incidents": []}

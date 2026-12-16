@@ -25,6 +25,8 @@ Usage:
     python eval.py outputs/round2.md outputs/round2-baseline.md --judge   # + LLM judge on remediation
 """
 
+from __future__ import annotations
+
 import json
 import re
 import sys
@@ -67,8 +69,10 @@ def round2_checks(text: str, data: dict) -> list[tuple[str, str, bool]]:
     def field(found: list[dict], name: str, pattern: str) -> bool:
         return any(re.search(pattern, blob(i.get(name) or [])) for i in found)
 
-    def noise(pattern: str) -> bool:
-        return bool(re.search(pattern, dismissed)) and not about(pattern)
+    def noise(pattern: str, escalated: str | None = None) -> bool:
+        """Dismissed, and no incident is about it. `escalated` narrows what counts as being
+        about it, for people who can rightly appear in a real incident as a stakeholder."""
+        return bool(re.search(pattern, dismissed)) and not about(escalated or pattern)
 
     a = about(r"alvarez")
     b = about(r"ci-deploy|akiacorvidcideploy02|ap-southeast-1")
@@ -92,7 +96,10 @@ def round2_checks(text: str, data: dict) -> list[tuple[str, str, bool]]:
         ("noise", "Pentest dismissed", noise(r"198\.18\.20|pentest|penetration|bastion")),
         ("noise", "s.okafor VPN typos dismissed", noise(r"okafor")),
         ("noise", "r.nakamura 3 denies dismissed", noise(r"nakamura")),
-        ("noise", "l.moreau delegation dismissed", noise(r"moreau|chg-8812")),
+        # l.moreau is the AP deputy, so naming them in the BEC incident (to freeze payments) is
+        # correct. Only an incident about the delegation itself counts as escalating it.
+        ("noise", "l.moreau delegation dismissed",
+         noise(r"moreau|chg-8812", escalated=r"chg-8812|delegat|full.?access|moreau[^\"]{0,40}(access|mailbox)")),
         ("noise", "Nessus scan dismissed", noise(r"nessus|10\.20\.0\.5|scanner-01")),
         ("action", "A: revoke the live session", field(a, "remediation", r"(revok|terminat|kill|clear|invalidat)[^\"]{0,60}session|session[^\"]{0,60}(revok|terminat|kill)")),
         ("action", "B: disable or rotate the ci-deploy key", field(b, "remediation", r"(deactivat|disabl|revok|rotat|delet)[^\"]{0,80}(key|akia|ci-deploy|credential)|(key|ci-deploy)[^\"]{0,60}(deactivat|disabl|revok|rotat)")),

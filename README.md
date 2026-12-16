@@ -33,12 +33,17 @@ python inspect_memory.py --snapshot after-round1
 python run_round.py 2                          # hunt WITH memory
 python run_round.py 2 --no-memory              # same task, NO memory (baseline)
 python eval.py outputs/round2.md outputs/round2-baseline.md
+python eval.py outputs/round2.md outputs/round2-baseline.md --judge   # + LLM judge on remediation quality
 python inspect_memory.py --snapshot after-round2
 python inspect_memory.py --diff after-round1 after-round2   # what it learned from the hunt
 python run_round.py 3 && python eval.py outputs/round3.md
 python run_round.py 4                          # what have you learned?
 python stretch_memory_curator.py               # optional: hygiene agent
 ```
+
+**Scoring:** `eval.py` scores each round 2 incident with code checks, in groups: detect, **memory** (what the baseline cannot know), noise and action. `--judge` also has Claude Sonnet 5.5 rate the remediation from 1 to 5 on containment, root cause and actionability, out of 15; it makes one API call per file. `python test_eval.py` checks the graders without an API key. Run it after editing `eval.py`.
+
+Last run: memory **22/22** (memory subtotal 7/7) vs no memory **17/22** (3/7); judge **14/15** vs **11/15**.
 
 Helpers: `python create_agent.py --update-agent` pushes prompt edits to the existing agent. `python create_agent.py --reset-memory` gives you a fresh, empty memory store, so you can rerun the whole story.
 
@@ -91,7 +96,8 @@ python run_round.py 3
 create_agent.py          agent, environment and memory store (system prompt = memory protocol)
 run_round.py             runs any round folder; --no-memory for the baseline
 inspect_memory.py        list / --full / --snapshot (to snapshots/, commit to share) / --diff
-eval.py                  code-graded scorecard for rounds 2 and 3
+eval.py                  code-graded scorecard for rounds 2 and 3; --judge adds an LLM judge for round 2
+test_eval.py             grader tests, no API key needed
 stretch_memory_curator.py  hygiene sub-agent (Haiku 5.5)
 common.py                env loading, IDs, streaming session runner
 synthetic-data/roundN-*/ TASK.md + material for each round
