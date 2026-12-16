@@ -73,10 +73,9 @@ footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <h2>Set up before you go on</h2>
 <button class="copy" id="cp" type="button">Copy commands</button>
 <pre id="cmds">git pull
-python build_ui.py              # outputs/sentinel.html
-python build_memory_view.py     # outputs/memory-view.html</pre>
+python build_ui.py              # optional: the committed outputs/sentinel.html is current</pre>
 <ul>
-<li>Open three tabs: <code>outputs/sentinel.html</code> on Today, <code>outputs/memory-view.html</code> on the Round 1 → 2 story, and the architecture page for questions.</li>
+<li>Open two tabs: <code>outputs/sentinel.html</code> on Today, and the architecture page for questions. Everything else is inside the UI, including History.</li>
 <li>Zoom the browser to about 125% so the back row can read it.</li>
 <li>One person drives, one talks. The driver clicks only when the speaker names the screen.</li>
 <li>Close Slack, email and notifications.</li>
@@ -136,12 +135,12 @@ const beats=[
 [55,70,"Memory is the difference",["Scores"],
  "Same logs, same agent, same task. Without memory, it still finds the attacks, but it links <b>none of them</b> to the past. With memory, all four links. <b>22 out of 22 against 17.</b>",
  "This is the number to land. Say it slowly."],
-[70,90,"What it chose to remember",["Memory viewer tab","Round 1 → 2"],
+[70,90,"What it chose to remember",["History","Story: Round 1 → 2 · Hunt"],
  "This is its memory: plain files it writes itself. Incidents, attacker patterns, playbooks, detection rules. After the hunt: <b>three new incidents, eighteen files updated, nothing deleted</b>.",
- "Click one updated incident file to show a line marked regressed."],
-[90,105,"Attacking the memory",["Back to the UI","Memory","Attempts to change this memory"],
+ "The Round 1 → 2 story is selected when the tab opens. Click incidents/INC-2026-021.md to show the line marked REGRESSED."],
+[90,105,"Attacking the memory",["History","Refused requests"],
  "If memory is the asset, attackers will go after it. We sent a fake intel retraction, a spoofed email from the SOC lead, and an <b>instruction hidden inside a log line</b>. It refused every one and flagged them for a human. <b>15 out of 15.</b>",
- "The panel shows the first run's 5 refusals; the 15 of 15 is the harder run. Say it, don't hunt for it."],
+ "The panel lists 8 refused requests from the harder run. Point at the spoofed Marco Ferri email and the Okta log debug_note."],
 [105,120,"It gets better",["Briefing"],
  "With no new data at all, it briefs the CISO: three actions, starting with number matching for everyone. <b>Every incident makes it better.</b> Next, it reads the official vulnerability feeds every weekday on its own.",
  "Stop on “Every incident makes it better.” Then thank the room."]];
