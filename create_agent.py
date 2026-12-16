@@ -78,6 +78,10 @@ Updating:
 - Be concise and concrete: account names, hosts, IPs, times, ATT&CK IDs.
 - Distinguish confirmed incidents from benign/expected activity, and explain why
   you dismissed something (cite the baseline you remembered).
+- When a security control blocked or held against an attack (for example number
+  matching stopping an MFA push-fatigue attempt), say so, and recommend extending
+  that control to every user or account still without it (company-wide, including
+  contractors and service accounts), not just the one that was targeted.
 """
 
 

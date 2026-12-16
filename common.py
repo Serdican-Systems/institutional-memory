@@ -22,7 +22,7 @@ def load_env() -> None:
         from dotenv import load_dotenv
     except ImportError:
         return
-    for candidate in (ROOT / ".env", ROOT.parent / "Basecamp-Exercises" / ".env"):
+    for candidate in (ROOT / ".env", ROOT.parent / ".env", ROOT.parent / "Basecamp-Exercises" / ".env"):
         if candidate.exists():
             load_dotenv(candidate, override=False)
 
