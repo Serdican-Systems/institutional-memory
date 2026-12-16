@@ -1,0 +1,13 @@
+{
+  "_comment": "SYNTHETIC stack for Corvid Freight. Never put real company or client systems in this public repo.",
+  "stack": [
+    {"name": "Jenkins (jenkins-01)", "vendor": "jenkins", "product": "jenkins", "version": "2.440", "exposure": "internal", "owner": "Platform Eng, Dana Brooks",
+     "cpe": "cpe:2.3:a:jenkins:jenkins:2.440:*:*:*:-:*:*:*"},
+    {"name": "Apache Tomcat (portal.corvidfreight.com)", "vendor": "apache", "product": "tomcat", "version": "9.0.80", "exposure": "internet", "owner": "unknown",
+     "cpe": "cpe:2.3:a:apache:tomcat:9.0.80:*:*:*:*:*:*:*"},
+    {"name": "NetScaler Gateway (corporate VPN)", "vendor": "citrix", "product": "netscaler", "version": "13.1-48.47", "exposure": "internet", "owner": "unknown"},
+    {"name": "OpenSSH (build agents)", "vendor": "openbsd", "product": "openssh", "version": "9.6", "exposure": "internal", "owner": "Platform Eng, Dana Brooks"},
+    {"name": "Log4j (shipment data services)", "vendor": "apache", "product": "log4j", "version": "2.14.1", "exposure": "internal", "owner": "Data Platform, Tomasz Wilk",
+     "ecosystem": "Maven", "package": "org.apache.logging.log4j:log4j-core"}
+  ]
+}
