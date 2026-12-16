@@ -39,6 +39,7 @@ python inspect_memory.py --diff after-round1 after-round2   # what it learned fr
 python run_round.py 3 && python eval.py outputs/round3.md
 python run_round.py 4                          # what have you learned?
 python stretch_memory_curator.py               # optional: hygiene agent
+python fetch_advisories.py && python build_ui.py   # product UI from all results -> open outputs/sentinel.html
 ```
 
 **Scoring:** `eval.py` scores each round 2 incident with code checks, in groups: detect, **memory** (what the baseline cannot know), noise and action. `--judge` also has Claude Sonnet 5.5 rate the remediation from 1 to 5 on containment, root cause and actionability, out of 15; it makes one API call per file. `python test_eval.py` checks the graders without an API key. Run it after editing `eval.py`.
