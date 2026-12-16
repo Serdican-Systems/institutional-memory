@@ -395,6 +395,13 @@ def tags(finding):
                                                ("exploited", finding["exploited"])) if on]
 
 
+def upgrade_seen(keys):
+    """State files from before tags were added hold CVE|name|version. Read each as all its tags,
+    so the first run after an upgrade does not report every finding again."""
+    return {tag for key in keys for tag in ([f"{key}|{label}" for label in ("matched", "affected", "exploited")]
+                                            if key.count("|") == 2 else [key])}
+
+
 def news(finding, seen):
     """Reasons why this finding is news since the last run, or an empty list."""
     if seen is None or finding["status"] == OUTSIDE:
@@ -471,7 +478,7 @@ def run_once(args):
     stack = json.loads(args.stack.read_text())["stack"]
     print(f"Checking {len(stack)} stack items...")
     findings, health = collect(stack)
-    seen = set(json.loads(args.state.read_text())) if args.state.exists() else None
+    seen = upgrade_seen(json.loads(args.state.read_text())) if args.state.exists() else None
     digest, known, new, groups = build_digest(findings, health, seen, args.limit)
     if health["CISA KEV"].startswith("FAILED"):
         raise RuntimeError("CISA KEV is unavailable. The old digest was kept.")

@@ -23,7 +23,9 @@ jobs:
 
   digest:
     needs: tests
-    if: github.event_name != 'pull_request'
+    # Not on push or pull_request: those runs would mark advisories as seen without the agent
+    # step, so the next scheduled run would skip them.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency: advisories # one memory store means one session at a time
@@ -54,6 +56,7 @@ jobs:
 
       # Off until the repo has the ANTHROPIC_API_KEY secret and the three ID variables.
       - name: Agent saves new advisories to memory (round 5)
+        id: agent
         if: >-
           (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
           && vars.AGENT_ID != '' && steps.crawl.outputs.new != '0'
@@ -68,3 +71,11 @@ jobs:
           printf %s "$ENVIRONMENT_ID" > .environment_id
           printf %s "$MEMORY_STORE_ID" > .memory_store_id
           python run_round.py 5
+          cat outputs/round5.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the agent's answer
+        if: steps.agent.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: round5-answer
+          path: outputs/round5.md

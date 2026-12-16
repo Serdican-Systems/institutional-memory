@@ -67,6 +67,10 @@ assert new == 1 and digest.index("CVE-2024-0001") < digest.index("CVE-2023-45648
 before = {tag for tag in known if not tag.endswith("|exploited")}
 assert "now known to be exploited" in fa.build_digest(found, health, before, 15)[0]
 
+# A state file from the earlier crawler (CVE|name|version) creates no news after the upgrade.
+old = fa.upgrade_seen({tag.rsplit("|", 1)[0] for tag in known})
+assert fa.build_digest(found, health, old, 15)[2] == 0
+
 # A failed source is reported, creates no false news, and does not stop the run.
 DOWN.add(fa.NVD_URL)
 found, health = fa.collect(STACK)
