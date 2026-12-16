@@ -13,9 +13,9 @@ import argparse
 import difflib
 import json
 
-from common import OUTPUT_DIR, client, read_id
+from common import ROOT, client, read_id
 
-SNAP_DIR = OUTPUT_DIR / "snapshots"
+SNAP_DIR = ROOT / "snapshots"  # tracked in git so teammates can seed their own store
 
 
 def fetch_all(c, store_id: str) -> dict[str, str]:

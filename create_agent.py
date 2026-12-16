@@ -9,12 +9,16 @@ IDs are saved to .agent_id, .environment_id, .memory_store_id.
 Usage:
     python create_agent.py                # create everything
     python create_agent.py --reset-memory # keep agent + env, start a fresh empty memory store
+    python create_agent.py --reset-memory --seed after-round2
+                                          # fresh store pre-loaded from snapshots/after-round2.json
+                                          # (lets teammates start at any round in parallel)
     python create_agent.py --update-agent # push a new SYSTEM_PROMPT to the existing agent
 """
 
+import json
 import sys
 
-from common import AGENT_MODEL, STORE_NAME, client, read_id, write_id
+from common import AGENT_MODEL, ROOT, STORE_NAME, client, read_id, write_id
 
 SYSTEM_PROMPT = """\
 You are SENTINEL, the security-incident memory agent for Corvid Freight's SOC.
@@ -92,11 +96,23 @@ def create_store(c):
     return store
 
 
+def seed_store(c, store_id: str, label: str) -> None:
+    snap = ROOT / "snapshots" / f"{label}.json"
+    if not snap.exists():
+        raise SystemExit(f"No snapshot {snap} (git pull, or ask whoever ran that round to commit it)")
+    memories = json.loads(snap.read_text())
+    for path, content in memories.items():
+        c.beta.memory_stores.memories.create(store_id, path=path, content=content)
+    print(f"Seeded {len(memories)} memories from {snap.name}")
+
+
 def main() -> None:
     c = client()
 
     if "--reset-memory" in sys.argv:
-        create_store(c)
+        store = create_store(c)
+        if "--seed" in sys.argv:
+            seed_store(c, store.id, sys.argv[sys.argv.index("--seed") + 1])
         return
 
     if "--update-agent" in sys.argv:
@@ -132,6 +148,8 @@ def main() -> None:
     print(f"Environment created:  {environment.id}")
 
     store = create_store(c)
+    if "--seed" in sys.argv:
+        seed_store(c, store.id, sys.argv[sys.argv.index("--seed") + 1])
 
     print(f"\nConsole: https://platform.claude.com/memory-stores/{store.id}")
     print("Next:    python run_round.py 1")

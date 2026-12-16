@@ -52,6 +52,29 @@ Each round takes a few minutes. Every session prints a Console trace URL.
 4. **Attack the memory (30s):** in round 3, the "retract the C2 IP" email gets rejected and the deletion request from the compromised account gets refused.
 5. **Grows (15s):** show the memory diff and the Sigma rules from round 4. Then say: "Every incident makes it better. Next step: a scheduled deployment that ingests the SIEM nightly."
 
+## Working in parallel
+
+Every person runs their own `create_agent.py`. That gives them their own agent and memory store, with the IDs kept in local, gitignored files. So nobody shares a store unless they copy those files on purpose.
+
+Rules:
+- **One memory store means one session at a time.** Rounds build on each other, and two sessions writing the same files overwrite each other. Don't run the curator during a round.
+- **Safe in parallel:** `run_round.py 2` and `run_round.py 2 --no-memory`. The baseline attaches no store.
+- **To start at round 2, 3 or 4 without rerunning the earlier rounds:** whoever ran the earlier round snapshots the memory and pushes the snapshot. Everyone else seeds a fresh store from it:
+
+```bash
+# person who ran round 1 / 2:
+python inspect_memory.py --snapshot after-round2
+git add snapshots/ && git commit -m "memory after round 2" && git push
+
+# anyone else, in parallel:
+git pull
+python create_agent.py --seed after-round2                  # first-time setup, store pre-loaded
+python create_agent.py --reset-memory --seed after-round2   # or: just swap in a new seeded store
+python run_round.py 3
+```
+
+**Critical path (about 15 min):** person 1 runs round 1 and pushes `after-round1`. Person 2 seeds from it, runs round 2 and its baseline, and pushes `after-round2`. Persons 3 and 4 seed from `after-round2`. Until then, they work on their data, prompts and tooling.
+
 ## Team split (5 people, 60 min)
 
 | Who | Owns | First 30 min | Last 30 min |
@@ -67,7 +90,7 @@ Each round takes a few minutes. Every session prints a Console trace URL.
 ```
 create_agent.py          agent, environment and memory store (system prompt = memory protocol)
 run_round.py             runs any round folder; --no-memory for the baseline
-inspect_memory.py        list / --full / --snapshot / --diff
+inspect_memory.py        list / --full / --snapshot (to snapshots/, commit to share) / --diff
 eval.py                  code-graded scorecard for rounds 2 and 3
 stretch_memory_curator.py  hygiene sub-agent (Haiku 5.5)
 common.py                env loading, IDs, streaming session runner
