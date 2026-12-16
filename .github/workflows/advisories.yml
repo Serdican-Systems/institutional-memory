@@ -1,0 +1,70 @@
+name: Advisories
+
+on:
+  schedule:
+    - cron: "3 22 * * 1-5" # weekdays 5:03 PM New York in winter, 6:03 PM in summer (cron is UTC)
+  workflow_dispatch: # the "Run workflow" button
+  pull_request:
+  push:
+    paths: ["**.py", "stack.json", ".github/workflows/advisories.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: python test_fetch_advisories.py
+      - run: python test_eval.py
+
+  digest:
+    needs: tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: advisories # one memory store means one session at a time
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+
+      - name: Restore what earlier runs already reported
+        uses: actions/cache@v6
+        with:
+          path: outputs/.advisories-seen.json
+          key: advisories-seen-${{ github.run_id }}
+          restore-keys: advisories-seen-
+
+      - name: Get advisories
+        id: crawl
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }} # optional
+        run: |
+          python fetch_advisories.py
+          cat synthetic-data/round5-advisories/digest.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: advisory-digest
+          path: synthetic-data/round5-advisories/digest.md
+
+      # Off until the repo has the ANTHROPIC_API_KEY secret and the three ID variables.
+      - name: Agent saves new advisories to memory (round 5)
+        if: >-
+          (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          && vars.AGENT_ID != '' && steps.crawl.outputs.new != '0'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AGENT_ID: ${{ vars.AGENT_ID }}
+          ENVIRONMENT_ID: ${{ vars.ENVIRONMENT_ID }}
+          MEMORY_STORE_ID: ${{ vars.MEMORY_STORE_ID }}
+        run: |
+          pip install -q -r requirements.txt
+          printf %s "$AGENT_ID" > .agent_id
+          printf %s "$ENVIRONMENT_ID" > .environment_id
+          printf %s "$MEMORY_STORE_ID" > .memory_store_id
+          python run_round.py 5
